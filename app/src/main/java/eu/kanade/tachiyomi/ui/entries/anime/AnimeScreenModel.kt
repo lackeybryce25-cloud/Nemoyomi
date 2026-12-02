@@ -264,6 +264,11 @@ class AnimeScreenModel(
             // Start observe tracking since it only needs animeId
             observeTrackers()
 
+            // Two way tracker sync: pull remote progress into local seen episodes
+            if (trackPreferences.twoWaySync().get()) {
+                launch { refreshTrackers() }
+            }
+
             observeRelatedAnime()
             syncRelatedAnime()
 

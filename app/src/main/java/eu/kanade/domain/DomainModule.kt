@@ -298,7 +298,7 @@ class DomainModule : InjektModule {
         addFactory { GetTracksPerAnime(get()) }
         addFactory { GetAnimeTracks(get()) }
         addFactory { InsertAnimeTrack(get()) }
-        addFactory { SyncEpisodeProgressWithTrack(get(), get(), get()) }
+        addFactory { SyncEpisodeProgressWithTrack(get(), get(), get(), get()) }
 
         addSingletonFactory<MangaTrackRepository> { MangaTrackRepositoryImpl(get()) }
         addFactory { TrackChapter(get(), get(), get(), get()) }
@@ -308,7 +308,7 @@ class DomainModule : InjektModule {
         addFactory { GetTracksPerManga(get()) }
         addFactory { GetMangaTracks(get()) }
         addFactory { InsertMangaTrack(get()) }
-        addFactory { SyncChapterProgressWithTrack(get(), get(), get()) }
+        addFactory { SyncChapterProgressWithTrack(get(), get(), get(), get()) }
 
         addSingletonFactory<EpisodeRepository> { EpisodeRepositoryImpl(get()) }
         addFactory { GetEpisode(get()) }

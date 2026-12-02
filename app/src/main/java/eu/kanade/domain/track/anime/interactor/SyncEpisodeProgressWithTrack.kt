@@ -1,6 +1,7 @@
 package eu.kanade.domain.track.anime.interactor
 
 import eu.kanade.domain.track.anime.model.toDbTrack
+import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.AnimeTracker
 import eu.kanade.tachiyomi.data.track.EnhancedAnimeTracker
 import logcat.LogPriority
@@ -16,6 +17,7 @@ class SyncEpisodeProgressWithTrack(
     private val updateEpisode: UpdateEpisode,
     private val insertTrack: InsertAnimeTrack,
     private val getEpisodesByAnimeId: GetEpisodesByAnimeId,
+    private val trackPreferences: TrackPreferences,
 ) {
 
     suspend fun await(
@@ -24,6 +26,20 @@ class SyncEpisodeProgressWithTrack(
         service: AnimeTracker,
     ) {
         if (service !is EnhancedAnimeTracker) {
+            // Two way sync: mark local episodes seen up to the tracker's progress.
+            // Episodes are never marked unseen and the tracker is never modified here.
+            if (trackPreferences.twoWaySync().get() && remoteTrack.lastEpisodeSeen > 0) {
+                val updates = getEpisodesByAnimeId.await(animeId)
+                    .filter { it.isRecognizedNumber && !it.seen && it.episodeNumber <= remoteTrack.lastEpisodeSeen }
+                    .map { it.copy(seen = true).toEpisodeUpdate() }
+                if (updates.isNotEmpty()) {
+                    try {
+                        updateEpisode.awaitAll(updates)
+                    } catch (e: Throwable) {
+                        logcat(LogPriority.WARN, e)
+                    }
+                }
+            }
             return
         }
 

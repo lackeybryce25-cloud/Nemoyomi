@@ -141,6 +141,11 @@ object SettingsTrackingScreen : SearchableSettings {
                 title = stringResource(AYMR.strings.pref_auto_update_manga_sync),
             ),
             Preference.PreferenceItem.SwitchPreference(
+                preference = trackPreferences.twoWaySync(),
+                title = stringResource(AYMR.strings.pref_two_way_track_sync),
+                subtitle = stringResource(AYMR.strings.pref_two_way_track_sync_summary),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
                 preference = trackPreferences.trackOnAddingToLibrary(),
                 title = stringResource(AYMR.strings.pref_track_on_add_library),
             ),

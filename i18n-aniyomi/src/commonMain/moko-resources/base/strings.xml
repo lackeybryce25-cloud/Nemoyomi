@@ -25,6 +25,8 @@
     <string name="pref_remove_after_marked_as_read">After manually marked as read/watched</string>
     <string name="pref_remove_after_read">After reading/watching automatically delete</string>
     <string name="pref_remove_bookmarked_chapters">Allow deleting bookmarked chapters/episodes</string>
+    <string name="pref_two_way_track_sync">Two-way tracker sync</string>
+    <string name="pref_two_way_track_sync_summary">Mark chapters and episodes as read or seen in the app when a tracker reports more progress</string>
     <string name="pref_auto_update_manga_sync">Update progress after reading/watching</string>
     <string name="pref_auto_update_manga_on_mark_read">Update progress when marked as read/watched</string>
     <string name="pref_clear_chapter_cache">Clear chapter and episode cache</string>

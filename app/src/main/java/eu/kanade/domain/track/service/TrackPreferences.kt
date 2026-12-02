@@ -38,6 +38,8 @@ class TrackPreferences(
 
     fun autoUpdateTrack() = preferenceStore.getBoolean("pref_auto_update_manga_sync_key", true)
 
+    fun twoWaySync() = preferenceStore.getBoolean("pref_two_way_track_sync", true)
+
     fun trackOnAddingToLibrary() = preferenceStore.getBoolean("track_on_adding_to_library", true)
 
     fun showNextEpisodeAiringTime() = preferenceStore.getBoolean(

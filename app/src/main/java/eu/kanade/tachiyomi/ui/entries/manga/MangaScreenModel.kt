@@ -241,6 +241,11 @@ class MangaScreenModel(
             // Start observe tracking since it only needs mangaId
             observeTrackers()
 
+            // Two way tracker sync: pull remote progress into local read chapters
+            if (trackPreferences.twoWaySync().get()) {
+                launch { refreshTrackers() }
+            }
+
             // Fetch info-chapters when needed
             if (screenModelScope.isActive) {
                 val fetchFromSourceTasks = listOf(

@@ -1,6 +1,7 @@
 package eu.kanade.domain.track.manga.interactor
 
 import eu.kanade.domain.track.manga.model.toDbTrack
+import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.EnhancedMangaTracker
 import eu.kanade.tachiyomi.data.track.MangaTracker
 import logcat.LogPriority
@@ -16,6 +17,7 @@ class SyncChapterProgressWithTrack(
     private val updateChapter: UpdateChapter,
     private val insertTrack: InsertMangaTrack,
     private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val trackPreferences: TrackPreferences,
 ) {
 
     suspend fun await(
@@ -24,6 +26,20 @@ class SyncChapterProgressWithTrack(
         tracker: MangaTracker,
     ) {
         if (tracker !is EnhancedMangaTracker) {
+            // Two way sync: mark local chapters read up to the tracker's progress.
+            // Chapters are never marked unread and the tracker is never modified here.
+            if (trackPreferences.twoWaySync().get() && remoteTrack.lastChapterRead > 0) {
+                val updates = getChaptersByMangaId.await(mangaId)
+                    .filter { it.isRecognizedNumber && !it.read && it.chapterNumber <= remoteTrack.lastChapterRead }
+                    .map { it.copy(read = true).toChapterUpdate() }
+                if (updates.isNotEmpty()) {
+                    try {
+                        updateChapter.awaitAll(updates)
+                    } catch (e: Throwable) {
+                        logcat(LogPriority.WARN, e)
+                    }
+                }
+            }
             return
         }
 
